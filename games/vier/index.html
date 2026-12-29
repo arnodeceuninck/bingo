@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Vier op een rij</title>
+<meta name="description" content="Laat om de beurt een schijf vallen en maak vier op een rij. Voor 2 spelers op één gsm.">
+<meta name="theme-color" content="#1c131f">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../icoon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="../basis.css">
+<style>:root{--c:var(--groen)}
+.bord{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;background:#45b4f2;border-radius:18px;padding:6px;overflow:hidden}
+.bord button{display:grid;gap:6px;padding:3px;border:0;background:none;border-radius:12px}
+.bord i{aspect-ratio:1;border-radius:50%;background:#1c131f}.bord i.s0{background:#ff6bae}.bord i.s1{background:#ffd23d}
+.bord i.nieuw{animation:val .32s cubic-bezier(.5,0,.8,.6)}.bord i.win{box-shadow:inset 0 0 0 5px #fff}
+@keyframes val{from{transform:translateY(calc(var(--r)*-110%))}}
+.stand{font-weight:800;font-size:22px}.dot{display:inline-block;width:20px;height:20px;border-radius:50%;margin-right:8px;vertical-align:-2px}</style>
+</head>
+<body>
+<div class="app">
+<header><a href="../">Alle spelletjes</a></header>
+<main></main>
+</div>
+<script src="../basis.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>
