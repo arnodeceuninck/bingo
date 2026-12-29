@@ -7,7 +7,7 @@ const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('spel-'+k))??d}cat
 const store=(k,v)=>{try{localStorage.setItem('spel-'+k,JSON.stringify(v))}catch(e){}};
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 let _lock;const awake=async()=>{try{if(!_lock||_lock.released)_lock=await navigator.wakeLock.request('screen')}catch(e){}};
-const KLEUR=[['Roze','#ff6bae'],['Blauw','#45b4f2'],['Geel','#ffd23d'],['Groen','#4fd07f']];
+const KLEUR=[['Roze','#ff6bae'],['Blauw','#45b4f2'],['Geel','#ffd23d'],['Groen','#4fd07f'],['Paars','#ab8bf5'],['Oranje','#ff9a4d']];
 const flood=c=>{document.body.classList.toggle('flood',!!c);if(c)document.body.style.setProperty('--c',c);else document.body.style.removeProperty('--c')};
 // draw a screen and wire its buttons: actions is {selector: handler}
 const screen_=(html,actions={})=>{const m=$('main');m.innerHTML=html;for(const s in actions)m.querySelectorAll(s).forEach(b=>b.addEventListener('click',e=>actions[s](e,b)));scrollTo(0,0)};
