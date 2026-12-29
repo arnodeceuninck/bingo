@@ -23,9 +23,10 @@ button,select{font:inherit;color:inherit;min-height:44px;cursor:pointer}
 <style>
 header{display:flex;align-items:center;gap:10px;padding:10px 16px 0}
 .side{display:flex;border:2px solid currentColor;border-radius:24px;overflow:hidden}
-.side button{border:0;background:none;padding:0 16px;font-weight:600}
+.side button{border:0;background:none;padding:0 12px;font-weight:600}
 .side [aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#open{margin-left:auto;background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
+#cards{margin-left:auto}
+#open,#cards{background:none;border:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px}
 #say{padding:12px 16px 0;text-align:center;min-height:118px}
 h1{margin:0;font-weight:800;font-size:clamp(32px,9vw,50px);line-height:1.05}
 #say p{margin:6px auto 0;max-width:36ch;text-wrap:balance}
@@ -35,6 +36,7 @@ h1.long{font-size:clamp(24px,6.4vw,36px)}
   <div class="side" role="group" aria-label="Kant van het spelbord">
     <button id="sa" type="button" aria-pressed="true">Kant A</button><button id="sb" type="button" aria-pressed="false">Kant B</button>
   </div>
+  <button id="cards" type="button">Kaarten</button>
   <button id="open" type="button">Instellingen</button>
 </header>
 <div id="say" aria-live="polite"><h1 id="t">Bingo discobal</h1><p id="p">Geef de bal een zwiep met je vinger.</p></div>
@@ -60,9 +62,20 @@ dialog label{display:flex;align-items:center;justify-content:space-between;gap:1
 dialog select{background:#1c131f;border:1px solid #8b7a90;border-radius:10px;padding:0 10px;font-size:16px;max-width:62%}
 dialog input{width:26px;height:26px;accent-color:#ff5fa8}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;margin-right:10px;vertical-align:-3px}
-#wipe{width:100%;border:1px solid #8b7a90;border-radius:24px;background:none}
-#close{width:100%;margin-top:16px;border:0;border-radius:24px;background:#fbf3f7;color:#1c131f;font-weight:600;min-height:48px}
+#qr{background:#fff;border-radius:14px;padding:4px;width:min(260px,100%);margin:14px auto}
+#qr svg{display:block;width:100%;height:auto}
+#klink{display:block;text-align:center;color:inherit;padding:10px 0;text-underline-offset:4px}
+#wipe,#share{width:100%;border:1px solid #8b7a90;border-radius:24px;background:none}
+#close,#kclose{width:100%;margin-top:16px;border:0;border-radius:24px;background:#fbf3f7;color:#1c131f;font-weight:600;min-height:48px}
 </style>
+<dialog id="k" aria-labelledby="kh">
+  <h2 id="kh">Bingokaart voor spelers</h2>
+  <p>Elke speler scant deze code en krijgt een eigen kaart, met een vak voor het antwoord.</p>
+  <div id="qr"></div>
+  <a id="klink" target="_blank" rel="noopener">Open een kaart op deze gsm</a>
+  <button id="share" type="button">Deel de link</button>
+  <button id="kclose" type="button">Klaar</button>
+</dialog>
 <dialog id="d" aria-labelledby="dh">
   <h2 id="dh">Instellingen</h2>
   <label>Timer <select id="secs"><option value="15">15 seconden</option><option value="25" selected>25 seconden</option><option value="40">40 seconden</option></select></label>
@@ -75,6 +88,7 @@ dialog input{width:26px;height:26px;accent-color:#ff5fa8}
   <button id="close" type="button">Klaar</button>
 </dialog>
 
+<script src="qrcode.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), TAU=Math.PI*2;
@@ -275,6 +289,13 @@ $('secs').value=secs;$('snd').checked=sound;sync();
 $('secs').addEventListener('change',e=>{secs=+e.target.value;save();player.loop=secs>28;if(state==='result')ready()});
 $('snd').addEventListener('change',e=>{sound=e.target.checked;save();beep(660,.2)});
 $('open').addEventListener('click',()=>{if(!busy()){count();sure=false;$('wipe').textContent=WIPE;$('d').showModal()}});
+// the link carries the side and the colours of side B, so every card matches this ball
+$('cards').addEventListener('click',()=>{const u=new URL('kaart/#'+(side==='B'?'B-'+B.join('-'):'A'),location.href).href;
+ $('klink').href=u;$('share').textContent='Deel de link';
+ try{const q=qrcode(0,'M');q.addData(u);q.make();$('qr').innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true})}catch(e){$('qr').textContent=''}
+ $('k').showModal()});
+$('share').addEventListener('click',async()=>{const u=$('klink').href;try{if(navigator.share)await navigator.share({title:'Bingokaart',url:u});else{await navigator.clipboard.writeText(u);$('share').textContent='Link gekopieerd'}}catch(e){if(e.name!=='AbortError')$('share').textContent='Delen lukt niet, scan de code'}});
+$('kclose').addEventListener('click',()=>$('k').close());
 $('close').addEventListener('click',()=>$('d').close());
 setSide(side);idle();
 }
